@@ -5,6 +5,7 @@ import '../models/vehicle.dart';
 import '../models/vehicle_type.dart';
 import '../providers/vehicle_provider.dart';
 import '../widgets/state_views.dart';
+import 'vehicle_detail_screen.dart';
 import 'vehicle_form_screen.dart';
 
 class VehicleListScreen extends StatelessWidget {
@@ -17,14 +18,17 @@ class VehicleListScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus kendaraan?'),
         content: Text(
-            '${v.name} (${v.plateNumber}) beserta seluruh odometer dan riwayat servisnya akan dihapus.'),
+          '${v.name} (${v.plateNumber}) beserta seluruh odometer dan riwayat servisnya akan dihapus.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Hapus')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -60,12 +64,19 @@ class VehicleListScreen extends StatelessWidget {
         itemBuilder: (context, i) {
           final v = provider.vehicles[i];
           return ListTile(
-            leading: Icon(v.type == VehicleType.motor
-                ? Icons.two_wheeler
-                : Icons.directions_car),
+            leading: Icon(
+              v.type == VehicleType.motor
+                  ? Icons.two_wheeler
+                  : Icons.directions_car,
+            ),
             title: Text(v.name),
             subtitle: Text('${v.type.label} • ${v.plateNumber}'),
-            // onTap: buka VehicleDetailScreen (ditambahkan di langkah berikutnya)
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => VehicleDetailScreen(vehicle: v),
+              ),
+            ),
             trailing: PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'edit') _openForm(context, v);
