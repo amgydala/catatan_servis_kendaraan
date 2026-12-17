@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_theme.dart';
 import 'formatters.dart';
 
 class DateField extends StatelessWidget {
@@ -17,6 +18,7 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
+      borderRadius: BorderRadius.circular(14),
       onTap: () async {
         final picked = await showDatePicker(
           context: context,
@@ -27,10 +29,10 @@ class DateField extends StatelessWidget {
         if (picked != null) onChanged(picked);
       },
       child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          suffixIcon: const Icon(Icons.calendar_today),
+        decoration: fieldDecoration(
+          context,
+          label: label,
+          suffixIcon: const Icon(Icons.calendar_today_outlined),
         ),
         child: Text(formatDate(value)),
       ),

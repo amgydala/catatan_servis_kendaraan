@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/vehicle.dart';
 import '../models/vehicle_type.dart';
 import '../providers/vehicle_provider.dart';
+import '../widgets/app_theme.dart';
+import '../widgets/dashboard_widgets.dart';
 
 class VehicleFormScreen extends StatefulWidget {
   const VehicleFormScreen({super.key, this.vehicle});
@@ -63,21 +65,48 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-          title: Text(_isEdit ? 'Ubah Kendaraan' : 'Tambah Kendaraan')),
+      appBar:
+          buildAppBar(context, _isEdit ? 'Ubah Kendaraan' : 'Tambah Kendaraan'),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Text('Jenis kendaraan',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _TypeCard(
+                    icon: Icons.two_wheeler,
+                    label: 'Motor',
+                    subtitle: '2.000 km / 2 bulan',
+                    selected: _type == VehicleType.motor,
+                    onTap: () => setState(() => _type = VehicleType.motor),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _TypeCard(
+                    icon: Icons.directions_car,
+                    label: 'Mobil',
+                    subtitle: '10.000 km / 6 bulan',
+                    selected: _type == VehicleType.mobil,
+                    onTap: () => setState(() => _type = VehicleType.mobil),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nama kendaraan',
-                hintText: 'Contoh: Honda Beat',
-                border: OutlineInputBorder(),
-              ),
+              decoration: fieldDecoration(context,
+                  label: 'Nama kendaraan', hint: 'Contoh: Honda Beat'),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Nama kendaraan wajib diisi';
@@ -89,29 +118,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               },
             ),
             const SizedBox(height: 16),
-            SegmentedButton<VehicleType>(
-              segments: const [
-                ButtonSegment(
-                    value: VehicleType.motor,
-                    label: Text('Motor'),
-                    icon: Icon(Icons.two_wheeler)),
-                ButtonSegment(
-                    value: VehicleType.mobil,
-                    label: Text('Mobil'),
-                    icon: Icon(Icons.directions_car)),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
-            ),
-            const SizedBox(height: 16),
             TextFormField(
               controller: _plateCtrl,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                labelText: 'Plat nomor',
-                hintText: 'Contoh: DK 1234 AB',
-                border: OutlineInputBorder(),
-              ),
+              decoration: fieldDecoration(context,
+                  label: 'Plat nomor', hint: 'Contoh: DK 1234 AB'),
               validator: (value) {
                 final v = value?.trim() ?? '';
                 if (v.isEmpty) return 'Plat nomor wajib diisi';
@@ -119,18 +130,66 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Simpan'),
-            ),
           ],
         ),
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(
+          style: bigButton(),
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(_isEdit ? 'Simpan perubahan' : 'Simpan kendaraan'),
+        ),
+      ),
+    );
+  }
+}
+
+class _TypeCard extends StatelessWidget {
+  const _TypeCard({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      onTap: onTap,
+      color: selected ? scheme.primary.withValues(alpha: 0.10) : null,
+      borderColor: selected ? scheme.primary : null,
+      child: Column(
+        children: [
+          Icon(icon,
+              size: 32,
+              color: selected ? scheme.primary : scheme.onSurfaceVariant),
+          const SizedBox(height: 8),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurface)),
+          const SizedBox(height: 2),
+          Text(subtitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant)),
+        ],
       ),
     );
   }

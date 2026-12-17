@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../logic/service_calculator.dart';
 import '../providers/vehicle_detail_provider.dart';
+import '../widgets/app_theme.dart';
+import '../widgets/dashboard_widgets.dart';
 import '../widgets/date_field.dart';
 import '../widgets/formatters.dart';
 
@@ -19,6 +21,12 @@ class _OdometerFormScreenState extends State<OdometerFormScreen> {
   final _kmCtrl = TextEditingController();
   DateTime _date = DateTime.now();
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _kmCtrl.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -47,15 +55,48 @@ class _OdometerFormScreenState extends State<OdometerFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final lastKm = context.read<VehicleDetailProvider>().lastOdometerKm;
+    final entered = int.tryParse(_kmCtrl.text.trim());
+    final valid = entered != null &&
+        ServiceCalculator.validateOdometer(lastKm: lastKm, newKm: entered) ==
+            null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Catat Odometer')),
+      appBar: buildAppBar(context, 'Catat Odometer'),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            AppCard(
+              child: Row(
+                children: [
+                  Icon(Icons.speed, color: scheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Odometer terakhir',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: scheme.onSurfaceVariant)),
+                        Text(
+                          lastKm == null
+                              ? 'Belum ada catatan'
+                              : formatKm(lastKm),
+                          style: const TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             DateField(
               label: 'Tanggal',
               value: _date,
@@ -64,16 +105,15 @@ class _OdometerFormScreenState extends State<OdometerFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _kmCtrl,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: 'Kilometer',
-                suffixText: 'km',
-                helperText: lastKm == null
-                    ? null
-                    : 'Odometer terakhir: ${formatKm(lastKm)}',
-                border: const OutlineInputBorder(),
-              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(7),
+              ],
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+              decoration:
+                  fieldDecoration(context, label: 'Kilometer', suffix: 'km'),
               validator: (value) {
                 final text = value?.trim() ?? '';
                 if (text.isEmpty) return 'Kilometer wajib diisi';
@@ -83,17 +123,30 @@ class _OdometerFormScreenState extends State<OdometerFormScreen> {
                     lastKm: lastKm, newKm: km);
               },
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Simpan'),
-            ),
+            if (valid && lastKm != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10, left: 4),
+                child: Text(
+                  entered == lastKm
+                      ? 'Sama dengan catatan sebelumnya.'
+                      : 'Naik ${formatKm(entered - lastKm)} dari catatan sebelumnya.',
+                  style: TextStyle(
+                      color: scheme.primary, fontWeight: FontWeight.w600),
+                ),
+              ),
           ],
+        ),
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(
+          style: bigButton(),
+          onPressed: (_saving || !valid) ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Simpan odometer'),
         ),
       ),
     );

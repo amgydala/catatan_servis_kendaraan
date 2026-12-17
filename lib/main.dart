@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'providers/vehicle_provider.dart';
 import 'screens/vehicle_list_screen.dart';
+import 'widgets/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,12 +28,11 @@ class CatatanServisApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => VehicleProvider()..load(),
       child: MaterialApp(
-        title: 'Catatan Servis Kendaraan',
+        title: 'Catatan Servis',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorSchemeSeed: Colors.indigo,
-          useMaterial3: true,
-        ),
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        themeMode: ThemeMode.system,
         home: const VehicleListScreen(),
       ),
     );
